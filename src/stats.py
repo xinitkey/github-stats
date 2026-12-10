@@ -183,6 +183,29 @@ query {
 """
 
     @staticmethod
+    def contribution_calendar() -> str:
+        """
+        Get the user's contributions per day for the past year.
+        """
+
+        return """
+query {
+    viewer {
+        contributionsCollection {
+            contributionCalendar {
+                weeks {
+                    contributionDays {
+                        date
+                        contributionCount
+                    }
+                }
+            }
+        }
+    }
+}
+"""
+
+    @staticmethod
     def contributions_by_year(year: str) -> str:
         """
         Generate a portion of a GraphQL query that retrieves the total contributions for a given year.
@@ -239,6 +262,7 @@ class Stats:
         self._languages: Optional[Dict[str, Any]] = None
         self._repositories: Optional[Set[str]] = None
         self._lines_changed: Optional[Tuple[int, int]] = None
+        self._daily_contributions: Optional[List[Tuple[str, int]]] = None
 
     async def get(self) -> None:
         """
@@ -517,6 +541,30 @@ class Stats:
                 "totalContributions", 0
             )
         return cast(int, self._total_contributions)
+
+    @property
+    async def daily_contributions(self) -> List[Tuple[str, int]]:
+        """
+        List[Tuple[str, int]]: (YYYY-MM-DD, count) for each day of the past year, oldest first
+        """
+
+        if self._daily_contributions is not None:
+            return self._daily_contributions
+
+        weeks = (
+            (await self.api.query_graphql(Queries.contribution_calendar()))
+            .get("data", {})
+            .get("viewer", {})
+            .get("contributionsCollection", {})
+            .get("contributionCalendar", {})
+            .get("weeks", [])
+        )
+        self._daily_contributions = [
+            (day.get("date", ""), day.get("contributionCount", 0))
+            for week in weeks
+            for day in week.get("contributionDays", [])
+        ]
+        return self._daily_contributions
 
     @property
     async def lines_changed(self) -> Tuple[int, int]:

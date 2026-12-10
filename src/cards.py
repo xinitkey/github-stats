@@ -12,6 +12,7 @@ import math
 import os
 from dataclasses import dataclass, field
 from html import escape
+from datetime import date
 from typing import Callable, Dict, List, Tuple
 
 DIRNAME = os.path.realpath(os.path.dirname(__file__))
@@ -21,6 +22,9 @@ TEMPLATE_DIR = os.path.join(DIRNAME, "templates")
 # 38%; these proportions give both cards the same height side by side.
 WIDE = (460, 238)
 NARROW = (380, 248)
+# The activity chart spans the README (90% width).
+BANNER = (860, 270)
+ACTIVITY_DAYS = 31
 
 PAD = 24
 RADIUS = 14.5
@@ -65,6 +69,8 @@ class CardData:
     joined_relative: str
     current_year: int
     languages: List[Language] = field(default_factory=list)
+    # (YYYY-MM-DD, contributions), oldest first.
+    activity: List[Tuple[str, int]] = field(default_factory=list)
 
 
 @dataclass
@@ -75,6 +81,7 @@ class Body:
     chip: str
     desc: str
     svg: str
+    subtitle: str = ""
     defs: str = ""
     css: str = ""
 
@@ -378,10 +385,180 @@ def community(d: CardData, t: Dict[str, str]) -> Body:
     )
 
 
+def nice_ceiling(value: int) -> int:
+    """Round the chart's top up so the midline is a whole number too."""
+
+    if value <= 4:
+        return 4
+    if value <= 10:
+        step = 2
+    elif value <= 50:
+        step = 10
+    elif value <= 100:
+        step = 20
+    else:
+        step = 10 ** (len(str(value)) - 1)
+    return math.ceil(value / step) * step
+
+
+def smooth_path(points: List[Tuple[float, float]]) -> str:
+    """
+    Monotone cubic curve through the points (Fritsch-Carlson), so the line
+    never overshoots below zero or above a peak.
+    """
+
+    if len(points) == 1:
+        x, y = points[0]
+        return f"M{num(x)} {num(y)}"
+
+    xs = [p[0] for p in points]
+    ys = [p[1] for p in points]
+    n = len(points)
+    secants = [(ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]) for i in range(n - 1)]
+    tangents = [secants[0]]
+    for i in range(1, n - 1):
+        a, b = secants[i - 1], secants[i]
+        tangents.append((a + b) / 2 if a * b > 0 else 0.0)
+    tangents.append(secants[-1])
+    for i in range(n - 1):
+        if secants[i] == 0:
+            tangents[i] = tangents[i + 1] = 0.0
+            continue
+        a = tangents[i] / secants[i]
+        b = tangents[i + 1] / secants[i]
+        if a * a + b * b > 9:
+            k = 3 / math.sqrt(a * a + b * b)
+            tangents[i] = k * a * secants[i]
+            tangents[i + 1] = k * b * secants[i]
+
+    path = f"M{num(xs[0])} {num(ys[0])}"
+    for i in range(n - 1):
+        h = xs[i + 1] - xs[i]
+        path += (
+            f" C{num(xs[i] + h / 3)} {num(ys[i] + tangents[i] * h / 3)}"
+            f" {num(xs[i + 1] - h / 3)} {num(ys[i + 1] - tangents[i + 1] * h / 3)}"
+            f" {num(xs[i + 1])} {num(ys[i + 1])}"
+        )
+    return path
+
+
+def short_date(iso: str) -> str:
+    try:
+        day = date.fromisoformat(iso)
+    except ValueError:
+        return ""
+    return f"{day:%b} {day.day}"
+
+
+def activity(d: CardData, t: Dict[str, str]) -> Body:
+    width, height = BANNER
+    days = d.activity[-ACTIVITY_DAYS:] or [("", 0)]
+    values = [count for _, count in days]
+    total = sum(values)
+    best = max(values)
+    top = nice_ceiling(best)
+
+    px, py, pw, ph = PAD, 68, width - 2 * PAD, height - 68 - 16
+    x0, x1 = px + 40, px + pw - 18
+    yt, yb = py + 40, py + ph - 38
+    n = len(days)
+    step = (x1 - x0) / (n - 1) if n > 1 else 0
+    points = [
+        (x0 + i * step if n > 1 else x1, yb - (yb - yt) * value / top)
+        for i, value in enumerate(values)
+    ]
+    line = smooth_path(points)
+    area = f"{line} L{num(points[-1][0])} {yb} L{num(points[0][0])} {yb} Z"
+
+    grid = []
+    for value in (0, top // 2, top):
+        gy = yb - (yb - yt) * value / top
+        grid.append(
+            f'<line x1="{x0}" y1="{num(gy)}" x2="{x1}" y2="{num(gy)}" stroke="{t["muted"]}" '
+            f'stroke-opacity="{0.35 if value == 0 else 0.18}" stroke-dasharray="{"" if value == 0 else "3 5"}" />'
+            f'<text x="{x0 - 10}" y="{num(gy + 3.5)}" class="mono" font-size="9.5" fill="{t["muted"]}" '
+            f'text-anchor="end">{value}</text>'
+        )
+
+    labels = []
+    for i, (iso, _) in enumerate(days):
+        if (n - 1 - i) % 5 == 0:
+            labels.append(
+                f'<text x="{num(points[i][0])}" y="{yb + 22}" class="mono" font-size="9.5" '
+                f'fill="{t["muted"]}" text-anchor="middle">{escape(short_date(iso))}</text>'
+            )
+
+    peak = max(range(n), key=lambda i: (values[i], i))
+    dots = []
+    for i, (x, y) in enumerate(points):
+        today = i == n - 1
+        if today:
+            dots.append(
+                f'<circle class="ping" cx="{num(x)}" cy="{num(y)}" r="4" fill="{t["green"]}" />'
+            )
+        dots.append(
+            f'<circle class="pop" {delay(0.9 + 0.025 * i)} cx="{num(x)}" cy="{num(y)}" '
+            f'r="{4 if today or i == peak else 2.6}" fill="{t["green"] if today else t["node_fill"]}" '
+            f'stroke="{t["green"] if today else t["cyan"] if i == peak else t["blue"]}" stroke-width="1.5" />'
+        )
+    if best > 0:
+        bx, by = points[peak]
+        text = f"{best} on {short_date(days[peak][0])}".strip()
+        tw = mono_width(text, 10) + 14
+        bx = min(max(bx, x0 + tw / 2), x1 - tw / 2)
+        dots.append(
+            f'<g class="fade" {delay(1.6)}>'
+            f'<rect x="{num(bx - tw / 2)}" y="{num(by - 30)}" width="{num(tw)}" height="18" rx="9" '
+            f'fill="{t["cyan"]}" fill-opacity="{t["badge_opacity"]}" stroke="{t["cyan"]}" stroke-opacity="0.4" />'
+            f'<text x="{num(bx)}" y="{num(by - 17.5)}" class="mono" font-size="10" font-weight="700" '
+            f'fill="{t["text"]}" text-anchor="middle">{escape(text)}</text></g>'
+        )
+
+    body = (
+        f'<g class="fade" {delay(0.1)}>'
+        + panel(px, py, pw, ph, t)
+        + "".join(grid)
+        + "".join(labels)
+        + "</g>"
+        + f'<path class="fade-in" d="{area}" fill="url(#area-fill)" />'
+        + f'<g clip-path="url(#area-clip)"><rect class="shimmer" x="{num(x0 - 160)}" y="{yt - 10}" '
+        f'width="160" height="{yb - yt + 10}" fill="url(#shine)" /></g>'
+        + f'<path class="draw" d="{line}" pathLength="1" fill="none" stroke="url(#line-grad)" '
+        f'stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />'
+        + "".join(dots)
+    )
+
+    average = total / n
+    return Body(
+        heading="Contribution Activity",
+        chip=f"last {n} days",
+        subtitle=f"{total:,} contributions · best day {best} · {average:.1f}/day",
+        desc=f"{total} contributions in the last {n} days; best day {best}, {average:.1f} per day.",
+        svg=body,
+        defs=(
+            f'<linearGradient id="area-fill" x1="0" y1="0" x2="0" y2="1">'
+            f'<stop offset="0" stop-color="{t["cyan"]}" stop-opacity="0.32" />'
+            f'<stop offset="0.6" stop-color="{t["blue"]}" stop-opacity="0.1" />'
+            f'<stop offset="1" stop-color="{t["blue"]}" stop-opacity="0" /></linearGradient>'
+            f'<linearGradient id="line-grad" gradientUnits="userSpaceOnUse" x1="{x0}" y1="0" x2="{x1}" y2="0">'
+            f'<stop offset="0" stop-color="{t["cyan"]}" /><stop offset="0.5" stop-color="{t["blue"]}" />'
+            f'<stop offset="1" stop-color="{t["purple"]}" /></linearGradient>'
+            f'<clipPath id="area-clip"><path d="{area}" /></clipPath>'
+        ),
+        css=(
+            ".draw { stroke-dasharray: 1; animation: draw 2.2s cubic-bezier(0.65, 0, 0.35, 1) 0.3s both; }\n"
+            ".fade-in { animation: fade-in 1.2s ease 0.9s both; }\n"
+            "@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }\n"
+            "@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }"
+        ),
+    )
+
+
 CARDS: Dict[str, Tuple[Callable[[CardData, Dict[str, str]], Body], Tuple[int, int]]] = {
     "overview": (overview, WIDE),
     "languages": (languages, NARROW),
     "community": (community, WIDE),
+    "activity": (activity, BANNER),
 }
 
 
@@ -414,7 +591,9 @@ def render(name: str, d: CardData, theme: str) -> str:
         "head_end": num(tail - head + perimeter),
         "glow_a_x": str(width - 30),
         "heading": escape(body.heading),
-        "subtitle": escape(f"@{d.login}"),
+        "subtitle": escape(
+            f"@{d.login} · {body.subtitle}" if body.subtitle else f"@{d.login}"
+        ),
         "chip": escape(body.chip),
         "chip_x": num(chip_x),
         "dot_x": num(chip_x - mono_width(body.chip, 10) - 9),

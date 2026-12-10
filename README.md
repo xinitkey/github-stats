@@ -16,6 +16,7 @@ A workflow that generates various statistics about my GitHub activity in the for
 - Pure SVG and CSS, so the animations play inside a GitHub README; they stop for visitors who ask for reduced motion
 - Tokyo Night inspired dark theme and a matching light theme
 - Stat tiles with icons, a lines added/removed split bar, a language donut with relative bars and a membership timeline
+- `activity`: an animated chart of contributions per day over the last 31 days, drawn here instead of relying on an outside service
 - Card sizes chosen so `overview` at 48% width and `languages` at 38% sit side by side at the same height
 - `EXCLUDE_PRIVATE_REPOS` option
 
@@ -53,6 +54,6 @@ You'll then need to create a new repository secret for this token:
 | `EXCLUDED_LANGS`        | Ignore certain languages by specifying them as a comma-separated list. Languages are not case-sensitive.                                                                                                                                                                            | `html,css`                                             |
 | `EXCLUDE_FORKED_REPOS`  | Show statistics only for "owned" repositories and exclude forks with contributions.                                                                                                                                                                                                 | `true`                                                 |
 | `EXCLUDE_PRIVATE_REPOS` | Show statistics for only public repositories and exclude your private ones.                                                                                                                                                                                                         | `true`                                                 |
-| `GENERATED_IMAGE_NAME`  | Customize the output path for generated images. Make sure to end with the `.svg` extension and keep the `{{ template }}` and `{{ theme }}` variables somewhere in the name. There are three templates - `overview`, `languages`, `community` - and two themes - `light` and `dark`. | `{{ template }}-{{ theme }}.svg`                       |
+| `GENERATED_IMAGE_NAME`  | Customize the output path for generated images. Make sure to end with the `.svg` extension and keep the `{{ template }}` and `{{ theme }}` variables somewhere in the name. There are four templates - `overview`, `languages`, `community`, `activity` - and two themes - `light` and `dark`. | `{{ template }}-{{ theme }}.svg`                       |
 
 To use these options, add a new secret with the specified name and value to your repository's secrets, similar to how you added the access token secret. If you prefer not to use secrets, you can directly set the values in the workflow file by replacing `VARIABLE_NAME: ${{ secrets.VARIABLE_NAME }}` with the desired value (e.g., `VARIABLE_NAME: true`). For options that accept lists of values, provide the values as comma-separated strings within a single string. Make sure not to separate values with spaces though - `apples,oranges` works but `apples, oranges` will not.

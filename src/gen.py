@@ -5,7 +5,7 @@ import aiohttp
 import asyncio
 import pendulum
 
-from cards import CARDS, CardData, Language, fill_template, render
+from cards import ACTIVITY_DAYS, CARDS, CardData, Language, fill_template, render
 from stats import Stats, Options
 
 DIRNAME = os.path.realpath(os.path.dirname(__file__))
@@ -51,6 +51,7 @@ async def collect(s: Stats, login: str) -> CardData:
             Language(name, data.get("color") or "#8b949e", data.get("prop", 0))
             for name, data in langs
         ],
+        activity=(await s.daily_contributions)[-ACTIVITY_DAYS:],
     )
 
 
