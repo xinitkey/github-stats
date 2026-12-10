@@ -1,169 +1,71 @@
 #!/usr/bin/python3
 
 import os
-import json
 import aiohttp
 import asyncio
-from typing import Dict
+import pendulum
 
+from cards import CARDS, CardData, Language, fill_template, render
 from stats import Stats, Options
 
 DIRNAME = os.path.realpath(os.path.dirname(__file__))
-TEMPLATE_DIR = os.path.join(DIRNAME, "templates")
 OUTPUT_DIR = os.path.join(DIRNAME, "..", "dist")
 
 
-def replace_with_data(data: Dict[str, str], content: str) -> str:
+def output_name(path_template: str, template: str, theme: str) -> str:
+    """Fill GENERATED_IMAGE_PATH, e.g. "{{ template }}-{{ theme }}.svg"."""
+
+    return fill_template({"template": template, "theme": theme}, path_template)
+
+
+async def collect(s: Stats, login: str) -> CardData:
     """
-    Replace placeholder strings in a template with associated data.
-
-    Args:
-        data (dict[str, str]): A dictionary of placeholder strings and their associated data.
-        content (str): The template content.
-
-    Returns:
-        str: The template content with the placeholder strings replaced.
-
-    Example:
-        content = "Hello, my name is {{ name }} and I work as a {{ job }}."
-
-        result = replace_with_data({
-            "name": "John",
-            "job": "engineer",
-        }, content)
-
-        "Hello, my name is John and I work as an engineer."
+    Gather everything the cards show from the GitHub API.
     """
 
-    for key, value in data.items():
-        content = content.replace("{{ " + key + " }}", value)
-    return content
+    joined = await s.joined
+    additions, deletions = await s.lines_changed
+    now = pendulum.now("UTC")
+    langs = sorted(
+        (await s.languages).items(), reverse=True, key=lambda t: t[1].get("size", 0)
+    )
+
+    return CardData(
+        login=login,
+        updated=now.format("MMM D, YYYY"),
+        repositories=len(await s.repositories),
+        stargazers=await s.stargazers,
+        forks=await s.forks,
+        contributions=await s.total_contributions,
+        additions=additions,
+        deletions=deletions,
+        followers=await s.followers,
+        following=await s.following,
+        starred=await s.starred_repositories,
+        sponsoring=await s.sponsoring,
+        joined_year=joined.year,
+        joined_formatted=joined.format("MMM D, YYYY"),
+        joined_relative=joined.diff_for_humans(),
+        current_year=now.year,
+        languages=[
+            Language(name, data.get("color") or "#8b949e", data.get("prop", 0))
+            for name, data in langs
+        ],
+    )
 
 
-def load_json(file: str) -> Dict:
+def write_cards(data: CardData, path_template: str) -> None:
     """
-    Load data from a JSON file.
-
-    Args:
-        file (str): Path to the JSON file.
-
-    Returns:
-        dict: Parsed JSON data.
+    Render every card in both themes into the output directory.
     """
-
-    with open(file, "r") as f:
-        data = json.load(f)
-    return data
-
-
-def get_inserted_styles() -> Dict[str, Dict[str, str]]:
-    """
-    Convert template styles from JSON to CSS properties ready for substitution.
-
-    Returns:
-        dict[str, dict[str, str]]: A dictionary with two keys, "light" and "dark", each containing a dictionary of theme-specific CSS properties.
-    """
-
-    raw_styles = load_json(os.path.join(TEMPLATE_DIR, "styles.json"))
-
-    dark_styles = {}
-    light_styles = {}
-    for key, value in raw_styles.items():
-        _selector = value.get("selector")
-        _properties = value.get("properties")
-        _both = (
-            (_properties.get("both").items())
-            if _properties.get("both") is not None
-            else {}
-        )
-        _light = (
-            (_properties.get("light").items())
-            if _properties.get("light") is not None
-            else {}
-        )
-        _dark = (
-            (_properties.get("dark").items())
-            if _properties.get("dark") is not None
-            else {}
-        )
-        if _selector is not False:
-            _both_properties = "".join([f"\t{prop}: {val};\n" for prop, val in _both])
-            _light_properties = "".join([f"\t{prop}: {val};\n" for prop, val in _light])
-            _dark_properties = "".join([f"\t{prop}: {val};\n" for prop, val in _dark])
-            light_styles[key] = (
-                f"{_selector} {{\n{_both_properties}{_light_properties}}}"
-            )
-            dark_styles[key] = f"{_selector} {{\n{_both_properties}{_dark_properties}}}"
-
-        for prop, val in _light:
-            light_styles[f"{key}.{prop}"] = val
-        for prop, val in _dark:
-            dark_styles[f"{key}.{prop}"] = val
-        for prop, val in _both:
-            light_styles[f"{key}.{prop}"] = val
-            dark_styles[f"{key}.{prop}"] = val
-
-    return {
-        "light": {f"styles.{key}": value for key, value in light_styles.items()},
-        "dark": {f"styles.{key}": value for key, value in dark_styles.items()},
-    }
-
-
-async def generate_image(template_name: str, s: Stats, output_path: str) -> None:
-    """
-    Generate an image based on the given template.
-    """
-
-    with open(os.path.join(TEMPLATE_DIR, f"{template_name}.svg"), "r") as f:
-        template = f.read()
-
-    replacements = {
-        "name": await s.name,
-        "joined_relative": (await s.joined).diff_for_humans(),
-        "joined_formatted": (await s.joined).to_formatted_date_string(),
-        "followers": f"{await s.followers:,}",
-        "following": f"{await s.following:,}",
-        "sponsoring": f"{await s.sponsoring:,}",
-        "starred_repositories": f"{await s.starred_repositories:,}",
-        "stargazers": f"{await s.stargazers:,}",
-        "forks": f"{await s.forks:,}",
-        "contributions": f"{await s.total_contributions:,}",
-        "lines_changed": f"{((await s.lines_changed)[0] + (await s.lines_changed)[1]):,}",
-        "repository_count": f"{len(await s.repositories):,}",
-    }
-
-    if template_name == "languages":
-        sorted_languages = sorted(
-            (await s.languages).items(), reverse=True, key=lambda t: t[1].get("size")
-        )[:8]
-
-        progress = "".join(
-            f'<span style="background-color: {data.get("color", "#000000")}; width: {data.get("prop", 0):0.3f}%;"></span>'
-            for lang, data in sorted_languages
-        )
-
-        lang_list = "".join(f"""<li>
-<svg xmlns="http://www.w3.org/2000/svg" class="octicon" style="fill:{data.get("color", "#000000")};" viewBox="0 0 16 16" width="16" height="16"><circle xmlns="http://www.w3.org/2000/svg" cx="8" cy="9" r="5" /></svg>
-<span class="lang">{lang}</span>
-<span class="percent">{data.get("prop", 0):0.2f}%</span>
-</li>""" for lang, data in sorted_languages)
-
-        replacements.update({"progress": progress, "lang_list": lang_list})
-    output = replace_with_data(replacements, template)
 
     os.makedirs(OUTPUT_DIR, exist_ok=True)
-
-    for theme in ["light", "dark"]:
-        with open(
-            os.path.join(
-                OUTPUT_DIR,
-                replace_with_data(
-                    {"theme": theme, "template": template_name}, output_path
-                ),
-            ),
-            "w",
-        ) as f:
-            f.write(replace_with_data(get_inserted_styles()[theme], output))
+    for name in CARDS:
+        for theme in ["light", "dark"]:
+            with open(
+                os.path.join(OUTPUT_DIR, output_name(path_template, name, theme)), "w"
+            ) as f:
+                f.write(render(name, data, theme))
 
 
 async def main() -> None:
@@ -230,11 +132,7 @@ async def main() -> None:
             options,
         )
 
-        await asyncio.gather(
-            generate_image("languages", s, generated_image_path),
-            generate_image("overview", s, generated_image_path),
-            generate_image("community", s, generated_image_path),
-        )
+        write_cards(await collect(s, user), generated_image_path)
 
 
 if __name__ == "__main__":

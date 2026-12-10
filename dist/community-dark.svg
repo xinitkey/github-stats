@@ -1,83 +1,124 @@
-<svg width="360" height="210" xmlns="http://www.w3.org/2000/svg">
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="238" viewBox="0 0 460 238" role="img" aria-labelledby="card-title card-desc">
+<title id="card-title">Community</title>
+<desc id="card-desc">4 followers, following 5, 9 starred repositories, sponsoring 0. Joined GitHub 1 year ago.</desc>
 <style>
 svg {
-	font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif, Apple Color Emoji, Segoe UI Emoji;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
-#background {
-	width: calc(100% - 10px);
-	height: calc(100% - 10px);
-	stroke: rgb(225, 228, 232);
-	rx: 6px;
-	ry: 6px;
-	fill: #0d1117;
-	stroke-width: 0.5px;
+.mono {
+    font-family: "JetBrains Mono", "Fira Code", "SF Mono", ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
 }
 
-foreignObject {
-	width: calc(100% - 10px - 32px);
-	height: calc(100% - 10px - 24px);
-}
+.title { font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
+.sub { font-size: 11px; fill: #8b949e; }
+.chip { font-size: 10px; fill: #8b949e; }
+.label { font-size: 10.5px; fill: #8b949e; }
+.name { font-size: 12px; font-weight: 600; fill: #e6edf3; }
+.value { font-size: 20px; font-weight: 700; fill: #e6edf3; letter-spacing: -0.5px; }
+.small { font-size: 10px; }
 
-.octicon {
-	margin-right: 1ch;
-	vertical-align: top;
-	color: #8b949e;
-	fill: #8b949e;
-}
+/* entrance */
+.fade { animation: fade-up 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.grow { transform-box: fill-box; transform-origin: left center; animation: grow 1.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.grow-r { transform-box: fill-box; transform-origin: right center; animation: grow 1.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.pop { transform-box: fill-box; transform-origin: center; animation: pop 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
 
-table {
-    width: 100%;
-    border-collapse: separate;
-    table-layout: auto;
-    border-spacing: 0;
-}
+/* ambient loops */
+.ping { transform-box: fill-box; transform-origin: center; animation: ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite; }
+.spin { transform-box: fill-box; transform-origin: center; animation: spin 36s linear infinite; }
+.twinkle { transform-box: fill-box; transform-origin: center; animation: twinkle 6s ease-in-out 2s infinite; }
+.shimmer { animation: shimmer 5s ease-in-out 2s infinite; }
+.drift-a { animation: drift-a 16s ease-in-out infinite alternate; }
+.drift-b { animation: drift-b 20s ease-in-out infinite alternate; }
+.comet { stroke-dasharray: 150 1217.11; animation: comet 10s linear infinite; }
+.comet-head { stroke-dasharray: 48 1319.11; animation: comet-head 10s linear infinite; }
 
-th {
-    text-align: left;
-    padding: 0;
-    padding-bottom: 0.75em;
-    font-size: 18px;
-    font-weight: 600;
-    line-height: 24px;
-    color: #549BF5;
-}
+@keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes pop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
+@keyframes ping { 0% { opacity: 0.7; transform: scale(1); } 80%, 100% { opacity: 0; transform: scale(2.8); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes twinkle { 0%, 88%, 100% { transform: scale(1) rotate(0deg); } 94% { transform: scale(1.3) rotate(18deg); } }
+@keyframes shimmer { 0% { transform: translateX(0); } 45%, 100% { transform: translateX(460px); } }
+@keyframes drift-a { to { transform: translate(-70px, 45px); } }
+@keyframes drift-b { to { transform: translate(80px, -35px); } }
+@keyframes comet { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -1367.11; } }
+@keyframes comet-head { from { stroke-dashoffset: -102; } to { stroke-dashoffset: -1469.11; } }
 
-td {
-    padding: 0.25em 0;
-    font-size: 12px;
-    line-height: 21px;
-    color: #ADBAC7;
-    text-align: right;
-}
 
-tr > td:nth-child(1) {
-    font-weight: 600;
-    display: flex;
-    align-items: center;
+@media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; }
+    .comet, .comet-head, .ping, .shimmer { display: none; }
 }
 </style>
-<g>
-    <rect x="5" y="5" id="background" />
-        <g>
-            <foreignObject x="21" y="21" width="318" height="176">
-                <div xmlns="http://www.w3.org/1999/xhtml">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th colspan="2">Community Stats</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr><td><svg class="octicon" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" width="16" height="16"><path d="M4.75 0a.75.75 0 0 1 .75.75V2h5V.75a.75.75 0 0 1 1.5 0V2h1.25c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0 1 13.25 16H2.75A1.75 1.75 0 0 1 1 14.25V3.75C1 2.784 1.784 2 2.75 2H4V.75A.75.75 0 0 1 4.75 0ZM2.5 7.5v6.75c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V7.5Zm10.75-4H2.75a.25.25 0 0 0-.25.25V6h11V3.75a.25.25 0 0 0-.25-.25Z"></path></svg>Joined</td><td>1 year ago</td></tr>
-                            <tr><td><svg class="octicon" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" width="16" height="16"><path d="M2 5.5a3.5 3.5 0 1 1 5.898 2.549 5.508 5.508 0 0 1 3.034 4.084.75.75 0 1 1-1.482.235 4 4 0 0 0-7.9 0 .75.75 0 0 1-1.482-.236A5.507 5.507 0 0 1 3.102 8.05 3.493 3.493 0 0 1 2 5.5ZM11 4a3.001 3.001 0 0 1 2.22 5.018 5.01 5.01 0 0 1 2.56 3.012.749.749 0 0 1-.885.954.752.752 0 0 1-.549-.514 3.507 3.507 0 0 0-2.522-2.372.75.75 0 0 1-.574-.73v-.352a.75.75 0 0 1 .416-.672A1.5 1.5 0 0 0 11 5.5.75.75 0 0 1 11 4Zm-5.5-.5a2 2 0 1 0-.001 3.999A2 2 0 0 0 5.5 3.5Z"></path></svg>Followers</td><td>4</td></tr>
-                            <tr><td><svg class="octicon" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" width="16" height="16"><path d="M7.9 8.548h-.001a5.528 5.528 0 0 1 3.1 4.659.75.75 0 1 1-1.498.086A4.01 4.01 0 0 0 5.5 9.5a4.01 4.01 0 0 0-4.001 3.793.75.75 0 1 1-1.498-.085 5.527 5.527 0 0 1 3.1-4.66 3.5 3.5 0 1 1 4.799 0ZM13.25 0a.75.75 0 0 1 .75.75V2h1.25a.75.75 0 0 1 0 1.5H14v1.25a.75.75 0 0 1-1.5 0V3.5h-1.25a.75.75 0 0 1 0-1.5h1.25V.75a.75.75 0 0 1 .75-.75ZM5.5 4a2 2 0 1 0-.001 3.999A2 2 0 0 0 5.5 4Z"></path></svg>Following</td><td>5</td></tr>
-                            <tr><td><svg class="octicon" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" width="16" height="16"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Zm0 2.445L6.615 5.5a.75.75 0 0 1-.564.41l-3.097.45 2.24 2.184a.75.75 0 0 1 .216.664l-.528 3.084 2.769-1.456a.75.75 0 0 1 .698 0l2.77 1.456-.53-3.084a.75.75 0 0 1 .216-.664l2.24-2.183-3.096-.45a.75.75 0 0 1-.564-.41L8 2.694Z"></path></svg>Stars</td><td>9</td></tr>
-                            <tr><td><svg class="octicon" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" width="16" height="16"><path d="m8 14.25.345.666a.75.75 0 0 1-.69 0l-.008-.004-.018-.01a7.152 7.152 0 0 1-.31-.17 22.055 22.055 0 0 1-3.434-2.414C2.045 10.731 0 8.35 0 5.5 0 2.836 2.086 1 4.25 1 5.797 1 7.153 1.802 8 3.02 8.847 1.802 10.203 1 11.75 1 13.914 1 16 2.836 16 5.5c0 2.85-2.045 5.231-3.885 6.818a22.066 22.066 0 0 1-3.744 2.584l-.018.01-.006.003h-.002ZM4.25 2.5c-1.336 0-2.75 1.164-2.75 3 0 2.15 1.58 4.144 3.365 5.682A20.58 20.58 0 0 0 8 13.393a20.58 20.58 0 0 0 3.135-2.211C12.92 9.644 14.5 7.65 14.5 5.5c0-1.836-1.414-3-2.75-3-1.373 0-2.609.986-3.029 2.456a.749.749 0 0 1-1.442 0C6.859 3.486 5.623 2.5 4.25 2.5Z"></path></svg>Sponsoring</td><td>0</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </foreignObject>
-        </g>
-    </g>
+<defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#0d1117" />
+        <stop offset="1" stop-color="#121a2b" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#a9fef7" />
+        <stop offset="0.5" stop-color="#7aa2f7" />
+        <stop offset="1" stop-color="#bb9af7" />
+    </linearGradient>
+    <linearGradient id="accent-wide" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="460" y2="238">
+        <stop offset="0" stop-color="#a9fef7" />
+        <stop offset="0.5" stop-color="#7aa2f7" />
+        <stop offset="1" stop-color="#bb9af7" />
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#ffffff" stop-opacity="0" />
+        <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.45" />
+        <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+    <radialGradient id="glow-a">
+        <stop offset="0" stop-color="#a9fef7" stop-opacity="0.22" />
+        <stop offset="1" stop-color="#a9fef7" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glow-b">
+        <stop offset="0" stop-color="#bb9af7" stop-opacity="0.22" />
+        <stop offset="1" stop-color="#bb9af7" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="0.9" fill="#ffffff" fill-opacity="0.07" />
+    </pattern>
+    <linearGradient id="dots-fade" x1="1" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff" stop-opacity="1" />
+        <stop offset="0.75" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+    <mask id="dots-mask">
+        <rect width="460" height="238" fill="url(#dots-fade)" />
+    </mask>
+    <clipPath id="card-clip">
+        <rect x="0.5" y="0.5" width="459" height="237" rx="14.5" />
+    </clipPath>
+    
+</defs>
+
+<g clip-path="url(#card-clip)">
+    <rect width="460" height="238" fill="url(#bg)" />
+    <rect width="460" height="238" fill="url(#dots)" mask="url(#dots-mask)" />
+    <circle class="drift-a" cx="430" cy="-20" r="170" fill="url(#glow-a)" />
+    <circle class="drift-b" cx="-20" cy="238" r="190" fill="url(#glow-b)" />
+</g>
+<rect x="0.5" y="0.5" width="459" height="237" rx="14.5" fill="none" stroke="#30363d" />
+<rect class="comet" x="0.5" y="0.5" width="459" height="237" rx="14.5" fill="none" stroke="url(#accent-wide)" stroke-width="1.5" stroke-opacity="0.45" stroke-linecap="round" />
+<rect class="comet-head" x="0.5" y="0.5" width="459" height="237" rx="14.5" fill="none" stroke="url(#accent-wide)" stroke-width="2" stroke-linecap="round" />
+
+<g class="fade">
+    <text x="24" y="36" class="title" fill="url(#accent)">Community</text>
+    <text x="24" y="54" class="sub mono">@xinitkey</text>
+</g>
+<g class="fade" style="animation-delay: 0.15s">
+    <text x="436" y="33" class="chip mono" text-anchor="end">since Sep 22, 2025</text>
+    <circle cx="319" cy="29.5" r="3" fill="#9ece6a" />
+    <circle class="ping" cx="319" cy="29.5" r="3" fill="#9ece6a" />
+</g>
+
+<g class="fade" style="animation-delay: 0.1s"><rect x="24" y="70" width="95.5" height="78" rx="10" fill="#ffffff" fill-opacity="0.03" stroke="#ffffff" stroke-opacity="0.08" /><rect x="34" y="80" width="24" height="24" rx="7" fill="#7aa2f7" fill-opacity="0.14" /><g transform="translate(38 84)"><path d="M2 5.5a3.5 3.5 0 1 1 5.898 2.549 5.508 5.508 0 0 1 3.034 4.084.75.75 0 1 1-1.482.235 4 4 0 0 0-7.9 0 .75.75 0 0 1-1.482-.236A5.507 5.507 0 0 1 3.102 8.05 3.493 3.493 0 0 1 2 5.5ZM11 4a3.001 3.001 0 0 1 2.22 5.018 5.01 5.01 0 0 1 2.56 3.012.749.749 0 0 1-.885.954.752.752 0 0 1-.549-.514 3.507 3.507 0 0 0-2.522-2.372.75.75 0 0 1-.574-.73v-.352a.75.75 0 0 1 .416-.672A1.5 1.5 0 0 0 11 5.5.75.75 0 0 1 11 4Zm-5.5-.5a2 2 0 1 0-.001 3.999A2 2 0 0 0 5.5 3.5Z" fill="#7aa2f7" /></g><text x="36" y="124" class="value mono">4</text><text x="36" y="138" class="label">followers</text></g>
+<g class="fade" style="animation-delay: 0.18s"><rect x="129.5" y="70" width="95.5" height="78" rx="10" fill="#ffffff" fill-opacity="0.03" stroke="#ffffff" stroke-opacity="0.08" /><rect x="139.5" y="80" width="24" height="24" rx="7" fill="#a9fef7" fill-opacity="0.14" /><g transform="translate(143.5 84)"><path d="M7.9 8.548h-.001a5.528 5.528 0 0 1 3.1 4.659.75.75 0 1 1-1.498.086A4.01 4.01 0 0 0 5.5 9.5a4.01 4.01 0 0 0-4.001 3.793.75.75 0 1 1-1.498-.085 5.527 5.527 0 0 1 3.1-4.66 3.5 3.5 0 1 1 4.799 0ZM13.25 0a.75.75 0 0 1 .75.75V2h1.25a.75.75 0 0 1 0 1.5H14v1.25a.75.75 0 0 1-1.5 0V3.5h-1.25a.75.75 0 0 1 0-1.5h1.25V.75a.75.75 0 0 1 .75-.75ZM5.5 4a2 2 0 1 0-.001 3.999A2 2 0 0 0 5.5 4Z" fill="#a9fef7" /></g><text x="141.5" y="124" class="value mono">5</text><text x="141.5" y="138" class="label">following</text></g>
+<g class="fade" style="animation-delay: 0.26s"><rect x="235" y="70" width="95.5" height="78" rx="10" fill="#ffffff" fill-opacity="0.03" stroke="#ffffff" stroke-opacity="0.08" /><rect x="245" y="80" width="24" height="24" rx="7" fill="#e0af68" fill-opacity="0.14" /><g transform="translate(249 84)"><path class="twinkle" d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Zm0 2.445L6.615 5.5a.75.75 0 0 1-.564.41l-3.097.45 2.24 2.184a.75.75 0 0 1 .216.664l-.528 3.084 2.769-1.456a.75.75 0 0 1 .698 0l2.77 1.456-.53-3.084a.75.75 0 0 1 .216-.664l2.24-2.183-3.096-.45a.75.75 0 0 1-.564-.41L8 2.694Z" fill="#e0af68" /></g><text x="247" y="124" class="value mono">9</text><text x="247" y="138" class="label">starred</text></g>
+<g class="fade" style="animation-delay: 0.34s"><rect x="340.5" y="70" width="95.5" height="78" rx="10" fill="#ffffff" fill-opacity="0.03" stroke="#ffffff" stroke-opacity="0.08" /><rect x="350.5" y="80" width="24" height="24" rx="7" fill="#f7768e" fill-opacity="0.14" /><g transform="translate(354.5 84)"><path d="m8 14.25.345.666a.75.75 0 0 1-.69 0l-.008-.004-.018-.01a7.152 7.152 0 0 1-.31-.17 22.055 22.055 0 0 1-3.434-2.414C2.045 10.731 0 8.35 0 5.5 0 2.836 2.086 1 4.25 1 5.797 1 7.153 1.802 8 3.02 8.847 1.802 10.203 1 11.75 1 13.914 1 16 2.836 16 5.5c0 2.85-2.045 5.231-3.885 6.818a22.066 22.066 0 0 1-3.744 2.584l-.018.01-.006.003h-.002ZM4.25 2.5c-1.336 0-2.75 1.164-2.75 3 0 2.15 1.58 4.144 3.365 5.682A20.58 20.58 0 0 0 8 13.393a20.58 20.58 0 0 0 3.135-2.211C12.92 9.644 14.5 7.65 14.5 5.5c0-1.836-1.414-3-2.75-3-1.373 0-2.609.986-3.029 2.456a.749.749 0 0 1-1.442 0C6.859 3.486 5.623 2.5 4.25 2.5Z" fill="#f7768e" /></g><text x="352.5" y="124" class="value mono">0</text><text x="352.5" y="138" class="label">sponsoring</text></g>
+<g class="fade" style="animation-delay: 0.45s"><rect x="24" y="158" width="412" height="64" rx="10" fill="#ffffff" fill-opacity="0.03" stroke="#ffffff" stroke-opacity="0.08" /><rect x="34" y="168" width="24" height="24" rx="7" fill="#bb9af7" fill-opacity="0.14" /><g transform="translate(38 172)"><path d="M4.75 0a.75.75 0 0 1 .75.75V2h5V.75a.75.75 0 0 1 1.5 0V2h1.25c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0 1 13.25 16H2.75A1.75 1.75 0 0 1 1 14.25V3.75C1 2.784 1.784 2 2.75 2H4V.75A.75.75 0 0 1 4.75 0ZM2.5 7.5v6.75c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V7.5Zm10.75-4H2.75a.25.25 0 0 0-.25.25V6h11V3.75a.25.25 0 0 0-.25-.25Z" fill="#bb9af7" /></g><text x="68" y="185" class="name">Joined GitHub</text><text x="424" y="186" class="mono" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="end">1 year ago</text><rect x="46" y="198" width="368" height="2" rx="1" fill="#ffffff" fill-opacity="0.08" /><rect class="grow" style="animation-delay: 0.6s" x="46" y="198" width="368" height="2" rx="1" fill="url(#accent)" /><circle class="pop" style="animation-delay: 0.7s" cx="46" cy="199" r="4" fill="#0d1117" stroke="#bb9af7" stroke-width="1.5" /><text x="46" y="216" class="mono" font-size="9.5" fill="#8b949e" text-anchor="middle">2025</text><circle class="pop" style="animation-delay: 0.78s" cx="414" cy="199" r="4.5" fill="#9ece6a" /><circle class="ping" cx="414" cy="199" r="4.5" fill="#9ece6a" /><text x="414" y="216" class="mono" font-size="9.5" fill="#8b949e" text-anchor="middle">2026</text></g>
 </svg>

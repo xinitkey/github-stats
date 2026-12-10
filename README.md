@@ -12,12 +12,14 @@ A workflow that generates various statistics about my GitHub activity in the for
 
 ## Features
 
-- No distracting animations
-- Consistent styling and overall layout between images
-- No gaps between colors in the languages progress bar
-- Languages aligned in clean looking columns
-- Larger color circles for each language label
+- Animated cards: entrance fades, growing bars, a donut chart that draws itself and a light that runs around the border
+- Pure SVG and CSS, so the animations play inside a GitHub README; they stop for visitors who ask for reduced motion
+- Tokyo Night inspired dark theme and a matching light theme
+- Stat tiles with icons, a lines added/removed split bar, a language donut with relative bars and a membership timeline
+- Card sizes chosen so `overview` at 48% width and `languages` at 38% sit side by side at the same height
 - `EXCLUDE_PRIVATE_REPOS` option
+
+Card layout lives in `src/cards.py`, the shared frame in `src/templates/card.svg` and the colors in `src/templates/themes.json`.
 
 ## Usage
 
