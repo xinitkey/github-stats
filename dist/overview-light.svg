@@ -111,7 +111,7 @@ svg {
     <text x="24" y="54" class="sub mono">@xinitkey</text>
 </g>
 <g class="fade" style="animation-delay: 0.15s">
-    <text x="436" y="33" class="chip mono" text-anchor="end">updated Dec 11, 2026</text>
+    <text x="436" y="33" class="chip mono" text-anchor="end">updated Dec 12, 2026</text>
     <circle cx="307" cy="29.5" r="3" fill="#1a7f37" />
     <circle class="ping" cx="307" cy="29.5" r="3" fill="#1a7f37" />
 </g>
